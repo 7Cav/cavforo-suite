@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates>
+  <template type="public" title="cav7_roster_collapse.less" version_id="1000070" version_string="1.0.0"><![CDATA[.rosterGroup:not(.is-active) > tr:not(.rosterGroup-head)
+{
+	display: none;
+}
+
+.rosterGroup-head
+{
+	cursor: pointer;
+	user-select: none;
+
+	> .dataList-cell
+	{
+		position: sticky;
+		top: var(--cav7-roster-sticky-top, 0);
+		z-index: 1;
+
+		// Here core_datalist.less scrolls the table sideways, which would trap a sticky header inside it.
+		@media (max-width: @xf-responsiveMedium)
+		{
+			position: static;
+		}
+	}
+
+	.rosterGroup-title:before
+	{
+		.m-faContent(@fa-var-solid-caret-right);
+		display: inline-block;
+		width: 1em;
+	}
+
+	&.is-active .rosterGroup-title:before
+	{
+		.m-faContent(@fa-var-solid-caret-down);
+	}
+}
+
+.rosterGroup-label
+{
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: @xf-paddingLarge;
+}
+
+.rosterGroup-count
+{
+	color: @xf-textColorMuted;
+	font-size: @xf-fontSizeSmaller;
+}
+
+.rosterGroup-all
+{
+	flex-shrink: 0;
+	margin-left: auto;
+	padding: 0 @xf-paddingLarge;
+	border: 0;
+	background: none;
+	color: @xf-textColorMuted;
+	font-family: inherit;
+	font-size: @xf-fontSizeNormal;
+	cursor: pointer;
+
+	&:hover
+	{
+		color: @xf-textColor;
+	}
+}
+]]></template>
+  <template type="public" title="cav7_roster_collapse_all" version_id="1000070" version_string="1.0.0"><![CDATA[<xf:css src="cav7_roster_collapse.less" />
+
+<button type="button" class="rosterGroup-all js-rosterGroupAll"
+	data-collapse="{{ phrase('cav7_roster_collapse_all')|for_attr }}"
+	data-expand="{{ phrase('cav7_roster_expand_all')|for_attr }}">{{ phrase('cav7_roster_collapse_all') }}</button>
+
+<xf:js>
+(() =>
+{
+	const button = document.querySelector('.js-rosterGroupAll')
+	const heads = Array.from(document.querySelectorAll('.rosterGroup-head'))
+	const isOpen = head => head.classList.contains('is-active')
+	const sync = () =>
+	{
+		button.textContent = heads.some(isOpen) ? button.dataset.collapse : button.dataset.expand
+	}
+
+	// A real click on each header lets toggle-storage record the new state.
+	XF.on(button, 'click', () =>
+	{
+		const open = heads.some(isOpen)
+		heads.filter(head => isOpen(head) === open).forEach(head => head.click())
+	})
+	// toggle-storage restores saved state after page load with no event, so follow the classes.
+	const observer = new MutationObserver(sync)
+	heads.forEach(head => observer.observe(head, { attributeFilter: ['class'] }))
+	sync()
+
+	// Sticky group headers sit below the sticky nav, whose height the style decides.
+	const nav = document.querySelector('.p-navSticky')
+	const setStickyTop = () =>
+	{
+		const top = nav && getComputedStyle(nav).position === 'sticky' ? nav.offsetHeight : 0
+		document.documentElement.style.setProperty('--cav7-roster-sticky-top', top + 'px')
+	}
+	setStickyTop()
+	XF.on(window, 'resize', setStickyTop, { passive: true })
+})()
+</xf:js>
+]]></template>
+</templates>

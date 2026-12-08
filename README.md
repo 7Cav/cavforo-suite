@@ -15,6 +15,7 @@ Addons sit at `src/addons/Cav7/<AddonId>/`, mirroring a XenForo install's tree, 
 | `Cav7/ApiKeyManager` | Personal API keys for the external API |
 | `Cav7/RosterAudit` | Audit trail for NF/Rosters changes |
 | `Cav7/RosterSearch` | Gamertag/name search over the roster |
+| `Cav7/RosterCollapse` | Collapsible position groups on the NF/Rosters roster page, with Collapse all and sticky group headers |
 | `Cav7/UserGroupsScope` | `user:groups` API scope |
 | `Cav7/DotTokenFix` | Dot-splitting fix for ElasticSearch |
 | `Cav7/AvatarByRole` | Forces avatars to match 7Cav rank |

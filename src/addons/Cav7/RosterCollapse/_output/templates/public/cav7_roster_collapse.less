@@ -1,0 +1,67 @@
+.rosterGroup:not(.is-active) > tr:not(.rosterGroup-head)
+{
+	display: none;
+}
+
+.rosterGroup-head
+{
+	cursor: pointer;
+	user-select: none;
+
+	> .dataList-cell
+	{
+		position: sticky;
+		top: var(--cav7-roster-sticky-top, 0);
+		z-index: 1;
+
+		// Here core_datalist.less scrolls the table sideways, which would trap a sticky header inside it.
+		@media (max-width: @xf-responsiveMedium)
+		{
+			position: static;
+		}
+	}
+
+	.rosterGroup-title:before
+	{
+		.m-faContent(@fa-var-solid-caret-right);
+		display: inline-block;
+		width: 1em;
+	}
+
+	&.is-active .rosterGroup-title:before
+	{
+		.m-faContent(@fa-var-solid-caret-down);
+	}
+}
+
+.rosterGroup-label
+{
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: @xf-paddingLarge;
+}
+
+.rosterGroup-count
+{
+	color: @xf-textColorMuted;
+	font-size: @xf-fontSizeSmaller;
+}
+
+.rosterGroup-all
+{
+	flex-shrink: 0;
+	margin-left: auto;
+	padding: 0 @xf-paddingLarge;
+	border: 0;
+	background: none;
+	color: @xf-textColorMuted;
+	font-family: inherit;
+	font-size: @xf-fontSizeNormal;
+	cursor: pointer;
+
+	&:hover
+	{
+		color: @xf-textColor;
+	}
+}

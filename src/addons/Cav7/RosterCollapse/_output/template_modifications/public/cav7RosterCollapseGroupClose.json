@@ -1,0 +1,9 @@
+{
+    "template": "nf_rosters_roster_index",
+    "description": "Closes the tbody that cav7RosterCollapseGroupOpen opens for each roster position group",
+    "execution_order": 10,
+    "enabled": true,
+    "action": "preg_replace",
+    "find": "#</xf:foreach>\\s*</xf:datalist>#",
+    "replace": "</tbody>\n$0"
+}

@@ -1,0 +1,9 @@
+{
+    "template": "nf_rosters_roster_index",
+    "description": "Wraps each roster position group in its own tbody and makes the group header a collapse toggle",
+    "execution_order": 10,
+    "enabled": true,
+    "action": "preg_replace",
+    "find": "#(<xf:foreach loop=\"\\$groupedUsers\"[^>]*>)\\s*<xf:if is=\"\\{\\{ count\\(\\$positionGroups\\) > 0 \\}\\}\">\\s*<xf:datarow rowtype=\"subsection\"[^>]*>\\s*<xf:cell[^>]*>\\s*(.*?)\\s*</xf:cell>\\s*</xf:datarow>\\s*</xf:if>#s",
+    "replace": "$1\n<tbody class=\"rosterGroup is-active\">\n<xf:if is=\"{{ count($positionGroups) > 0 }}\">\n\t<tr class=\"dataList-row dataList-row--subSection dataList-row--noHover rosterGroup-head is-active\"\n\t\tdata-xf-click=\"toggle\" data-target=\"< tbody\"\n\t\tdata-xf-init=\"toggle-storage\" data-storage-key=\"cav7-roster-{$selectedRoster.roster_id}-{$positionGroupId}\" data-storage-expiry=\"31536000\">\n\t\t<td class=\"dataList-cell\" colspan=\"5\"><div class=\"rosterGroup-label\"><span class=\"rosterGroup-title\">$2</span><span class=\"rosterGroup-count\">{{ count($rosterUsers)|number }}</span></div></td>\n\t</tr>\n</xf:if>"
+}

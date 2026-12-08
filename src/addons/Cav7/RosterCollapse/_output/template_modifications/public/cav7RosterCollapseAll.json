@@ -1,0 +1,9 @@
+{
+    "template": "nf_rosters_roster_index",
+    "description": "Adds the Collapse all control to the roster tab bar",
+    "execution_order": 10,
+    "enabled": true,
+    "action": "preg_replace",
+    "find": "#<span class=\"hScroller-scroll\">.*?</span>\\s*</span>#s",
+    "replace": "$0\n<xf:if is=\"$groupedUsers is not empty AND count($positionGroups) > 0\">\n\t<xf:include template=\"cav7_roster_collapse_all\" />\n</xf:if>"
+}
