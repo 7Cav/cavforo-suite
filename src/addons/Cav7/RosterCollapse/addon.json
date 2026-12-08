@@ -1,0 +1,23 @@
+{
+    "legacy_addon_id": "",
+    "title": "7Cav - Roster Collapse",
+    "description": "Makes the position groups on the NF/Rosters roster page collapsible, with a Collapse all control and group headers that stay in view while you scroll.",
+    "version_id": 1000070,
+    "version_string": "1.0.0",
+    "dev": "Cav7",
+    "dev_url": "https://github.com/7Cav",
+    "faq_url": "",
+    "support_url": "",
+    "extra_urls": [],
+    "require": {
+        "XF": [
+            2030070,
+            "XenForo 2.3.0+"
+        ],
+        "NF/Rosters": [
+            2010070,
+            "Rosters and Personnel Status Reports 2.1.0+"
+        ]
+    },
+    "icon": ""
+}
