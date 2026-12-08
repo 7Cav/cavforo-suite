@@ -1,12 +1,12 @@
 {
+    "public/cav7_roster_collapse.html": {
+        "version_id": 1000070,
+        "version_string": "1.0.0",
+        "hash": "94e56ed65d7593dffe3f547f74f4d004"
+    },
     "public/cav7_roster_collapse.less": {
         "version_id": 1000070,
         "version_string": "1.0.0",
         "hash": "13fe4197bcf306167d6f3b4846368735"
-    },
-    "public/cav7_roster_collapse_all.html": {
-        "version_id": 1000070,
-        "version_string": "1.0.0",
-        "hash": "d2a189c596958237dadc59bd13104ada"
     }
 }

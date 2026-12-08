@@ -1,0 +1,53 @@
+<xf:css src="cav7_roster_collapse.less" />
+
+<xf:js>
+(() =>
+{
+	const heads = Array.from(document.querySelectorAll('.rosterGroup-head'))
+	if (!heads.length)
+	{
+		return
+	}
+
+	const button = document.querySelector('.js-rosterGroupAll')
+	const isOpen = head => head.classList.contains('is-active')
+	const sync = () =>
+	{
+		heads.forEach(head => head.querySelector('.rosterGroup-title').setAttribute('aria-expanded', isOpen(head)))
+		if (button)
+		{
+			button.textContent = heads.some(isOpen) ? button.dataset.collapse : button.dataset.expand
+		}
+	}
+
+	if (button)
+	{
+		// The button renders hidden, so it stays out of sight when no group headers render.
+		button.hidden = false
+
+		// A real click on each header lets toggle-storage record the new state.
+		XF.on(button, 'click', () =>
+		{
+			const open = heads.some(isOpen)
+			heads.filter(head => isOpen(head) === open).forEach(head => head.click())
+		})
+	}
+
+	// toggle-storage restores saved state after page load with no event, so follow the classes.
+	const observer = new MutationObserver(sync)
+	heads.forEach(head => observer.observe(head, { attributeFilter: ['class'] }))
+	sync()
+
+	// Sticky group headers sit below the sticky nav. Its height and its own top offset
+	// (a sticky staff bar above it) come from the style.
+	const nav = document.querySelector('.p-navSticky')
+	const setStickyTop = () =>
+	{
+		const style = nav && getComputedStyle(nav)
+		const top = style && style.position === 'sticky' ? (parseFloat(style.top) || 0) + nav.offsetHeight : 0
+		document.documentElement.style.setProperty('--cav7-roster-sticky-top', top + 'px')
+	}
+	setStickyTop()
+	XF.on(window, 'resize', setStickyTop, { passive: true })
+})()
+</xf:js>

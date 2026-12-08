@@ -5,5 +5,5 @@
     "enabled": true,
     "action": "preg_replace",
     "find": "#<span class=\"hScroller-scroll\">.*?</span>\\s*</span>#s",
-    "replace": "$0\n<xf:if is=\"$groupedUsers is not empty AND count($positionGroups) > 0\">\n\t<xf:include template=\"cav7_roster_collapse_all\" />\n</xf:if>"
+    "replace": "$0\n<xf:if is=\"$groupedUsers is not empty AND count($positionGroups) > 0\">\n\t<button type=\"button\" class=\"rosterGroup-all js-rosterGroupAll\" hidden\n\t\tdata-collapse=\"{{ phrase('cav7_roster_collapse_all')|for_attr }}\"\n\t\tdata-expand=\"{{ phrase('cav7_roster_expand_all')|for_attr }}\">{{ phrase('cav7_roster_collapse_all') }}</button>\n</xf:if>"
 }

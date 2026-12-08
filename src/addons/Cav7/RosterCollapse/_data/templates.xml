@@ -1,5 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates>
+  <template type="public" title="cav7_roster_collapse" version_id="1000070" version_string="1.0.0"><![CDATA[<xf:css src="cav7_roster_collapse.less" />
+
+<xf:js>
+(() =>
+{
+	const heads = Array.from(document.querySelectorAll('.rosterGroup-head'))
+	if (!heads.length)
+	{
+		return
+	}
+
+	const button = document.querySelector('.js-rosterGroupAll')
+	const isOpen = head => head.classList.contains('is-active')
+	const sync = () =>
+	{
+		heads.forEach(head => head.querySelector('.rosterGroup-title').setAttribute('aria-expanded', isOpen(head)))
+		if (button)
+		{
+			button.textContent = heads.some(isOpen) ? button.dataset.collapse : button.dataset.expand
+		}
+	}
+
+	if (button)
+	{
+		// The button renders hidden, so it stays out of sight when no group headers render.
+		button.hidden = false
+
+		// A real click on each header lets toggle-storage record the new state.
+		XF.on(button, 'click', () =>
+		{
+			const open = heads.some(isOpen)
+			heads.filter(head => isOpen(head) === open).forEach(head => head.click())
+		})
+	}
+
+	// toggle-storage restores saved state after page load with no event, so follow the classes.
+	const observer = new MutationObserver(sync)
+	heads.forEach(head => observer.observe(head, { attributeFilter: ['class'] }))
+	sync()
+
+	// Sticky group headers sit below the sticky nav. Its height and its own top offset
+	// (a sticky staff bar above it) come from the style.
+	const nav = document.querySelector('.p-navSticky')
+	const setStickyTop = () =>
+	{
+		const style = nav && getComputedStyle(nav)
+		const top = style && style.position === 'sticky' ? (parseFloat(style.top) || 0) + nav.offsetHeight : 0
+		document.documentElement.style.setProperty('--cav7-roster-sticky-top', top + 'px')
+	}
+	setStickyTop()
+	XF.on(window, 'resize', setStickyTop, { passive: true })
+})()
+</xf:js>
+]]></template>
   <template type="public" title="cav7_roster_collapse.less" version_id="1000070" version_string="1.0.0"><![CDATA[.rosterGroup:not(.is-active) > tr:not(.rosterGroup-head)
 {
 	display: none;
@@ -78,53 +132,5 @@
 		color: @xf-textColor;
 	}
 }
-]]></template>
-  <template type="public" title="cav7_roster_collapse_all" version_id="1000070" version_string="1.0.0"><![CDATA[<xf:css src="cav7_roster_collapse.less" />
-
-<button type="button" class="rosterGroup-all js-rosterGroupAll"
-	data-collapse="{{ phrase('cav7_roster_collapse_all')|for_attr }}"
-	data-expand="{{ phrase('cav7_roster_expand_all')|for_attr }}">{{ phrase('cav7_roster_collapse_all') }}</button>
-
-<xf:js>
-(() =>
-{
-	const button = document.querySelector('.js-rosterGroupAll')
-	const heads = Array.from(document.querySelectorAll('.rosterGroup-head'))
-	if (!heads.length)
-	{
-		// The group template modification did not apply, so there is nothing to collapse.
-		button.remove()
-		return
-	}
-
-	const isOpen = head => head.classList.contains('is-active')
-	const sync = () =>
-	{
-		heads.forEach(head => head.querySelector('.rosterGroup-title').setAttribute('aria-expanded', isOpen(head)))
-		button.textContent = heads.some(isOpen) ? button.dataset.collapse : button.dataset.expand
-	}
-
-	// A real click on each header lets toggle-storage record the new state.
-	XF.on(button, 'click', () =>
-	{
-		const open = heads.some(isOpen)
-		heads.filter(head => isOpen(head) === open).forEach(head => head.click())
-	})
-	// toggle-storage restores saved state after page load with no event, so follow the classes.
-	const observer = new MutationObserver(sync)
-	heads.forEach(head => observer.observe(head, { attributeFilter: ['class'] }))
-	sync()
-
-	// Sticky group headers sit below the sticky nav, whose height the style decides.
-	const nav = document.querySelector('.p-navSticky')
-	const setStickyTop = () =>
-	{
-		const top = nav && getComputedStyle(nav).position === 'sticky' ? nav.offsetHeight : 0
-		document.documentElement.style.setProperty('--cav7-roster-sticky-top', top + 'px')
-	}
-	setStickyTop()
-	XF.on(window, 'resize', setStickyTop, { passive: true })
-})()
-</xf:js>
 ]]></template>
 </templates>

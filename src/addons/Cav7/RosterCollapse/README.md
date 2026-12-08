@@ -18,5 +18,5 @@ Install the release zip through the admin panel, or copy `src/addons/Cav7/Roster
 - Every group starts open. A group stays the way a visitor left it, in that browser, for a year from their last click on it. The state lives in the browser's local storage, so guests get it too, and it never reaches the server or the page cache.
 - State is per roster and per group: closing a group on one roster leaves the other rosters alone.
 - On narrow screens, where XenForo lets the roster table scroll sideways, the group headers do not stay at the top. Collapsing still works there.
-- A roster with no position groups has no group headers, so the page shows no collapse controls.
+- The page shows no collapse controls when the board has no position groups set up, or the roster is empty.
 - The add-on edits the vendor template `nf_rosters_roster_index`. If an NF/Rosters update changes the markup it matches, the roster page can lose some or all of the collapse controls until this add-on is updated.
