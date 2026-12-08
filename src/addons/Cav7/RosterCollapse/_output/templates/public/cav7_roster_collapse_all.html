@@ -9,9 +9,17 @@
 {
 	const button = document.querySelector('.js-rosterGroupAll')
 	const heads = Array.from(document.querySelectorAll('.rosterGroup-head'))
+	if (!heads.length)
+	{
+		// The group template modification did not apply, so there is nothing to collapse.
+		button.remove()
+		return
+	}
+
 	const isOpen = head => head.classList.contains('is-active')
 	const sync = () =>
 	{
+		heads.forEach(head => head.querySelector('.rosterGroup-title').setAttribute('aria-expanded', isOpen(head)))
 		button.textContent = heads.some(isOpen) ? button.dataset.collapse : button.dataset.expand
 	}
 

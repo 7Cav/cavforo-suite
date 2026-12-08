@@ -19,5 +19,4 @@ Install the release zip through the admin panel, or copy `src/addons/Cav7/Roster
 - State is per roster and per group: closing a group on one roster leaves the other rosters alone.
 - On narrow screens, where XenForo lets the roster table scroll sideways, the group headers do not stay at the top. Collapsing still works there.
 - A roster with no position groups has no group headers, so the page shows no collapse controls.
-
-The add-on patches the vendor template `nf_rosters_roster_index` with three template modifications. If a vendor update moves that markup, the page falls back to the vendor's own uncollapsible layout, and `php cmd.php cav7-core:check-template-modifications` names the modification that stopped applying.
+- The add-on edits the vendor template `nf_rosters_roster_index`. If an NF/Rosters update changes the markup it matches, the roster page can lose some or all of the collapse controls until this add-on is updated.

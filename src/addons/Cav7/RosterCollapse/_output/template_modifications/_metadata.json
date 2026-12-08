@@ -2,10 +2,7 @@
     "public/cav7RosterCollapseAll.json": {
         "hash": "835ea616e74f6609a3a150e718cf7f91"
     },
-    "public/cav7RosterCollapseGroupClose.json": {
-        "hash": "55a882927170459a17e80176c648749a"
-    },
-    "public/cav7RosterCollapseGroupOpen.json": {
-        "hash": "f60bf45b97724cb907de9c399fa636ee"
+    "public/cav7RosterCollapseGroups.json": {
+        "hash": "258efa13903604e69a1c3960ef7513f3"
     }
 }

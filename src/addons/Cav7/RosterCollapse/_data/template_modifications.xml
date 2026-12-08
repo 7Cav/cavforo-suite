@@ -7,20 +7,15 @@
 	<xf:include template="cav7_roster_collapse_all" />
 </xf:if>]]></replace>
   </modification>
-  <modification type="public" template="nf_rosters_roster_index" modification_key="cav7RosterCollapseGroupClose" description="Closes the tbody that cav7RosterCollapseGroupOpen opens for each roster position group" execution_order="10" enabled="1" action="preg_replace">
-    <find><![CDATA[#</xf:foreach>\s*</xf:datalist>#]]></find>
-    <replace><![CDATA[</tbody>
-$0]]></replace>
-  </modification>
-  <modification type="public" template="nf_rosters_roster_index" modification_key="cav7RosterCollapseGroupOpen" description="Wraps each roster position group in its own tbody and makes the group header a collapse toggle" execution_order="10" enabled="1" action="preg_replace">
+  <modification type="public" template="nf_rosters_roster_index" modification_key="cav7RosterCollapseGroups" description="Wraps each roster position group in its own tbody, which the next tbody or the table end closes, and makes the group header a collapse toggle" execution_order="10" enabled="1" action="preg_replace">
     <find><![CDATA[#(<xf:foreach loop="\$groupedUsers"[^>]*>)\s*<xf:if is="\{\{ count\(\$positionGroups\) > 0 \}\}">\s*<xf:datarow rowtype="subsection"[^>]*>\s*<xf:cell[^>]*>\s*(.*?)\s*</xf:cell>\s*</xf:datarow>\s*</xf:if>#s]]></find>
     <replace><![CDATA[$1
 <tbody class="rosterGroup is-active">
 <xf:if is="{{ count($positionGroups) > 0 }}">
 	<tr class="dataList-row dataList-row--subSection dataList-row--noHover rosterGroup-head is-active"
 		data-xf-click="toggle" data-target="< tbody"
-		data-xf-init="toggle-storage" data-storage-key="cav7-roster-{$selectedRoster.roster_id}-{$positionGroupId}" data-storage-expiry="31536000">
-		<td class="dataList-cell" colspan="5"><div class="rosterGroup-label"><span class="rosterGroup-title">$2</span><span class="rosterGroup-count">{{ count($rosterUsers)|number }}</span></div></td>
+		data-xf-init="toggle-storage" data-storage-container="cav7-roster-{$selectedRoster.roster_id}-{$positionGroupId}" data-storage-key="open" data-storage-expiry="31536000">
+		<td class="dataList-cell" colspan="5"><div class="rosterGroup-label"><button type="button" class="rosterGroup-title" aria-expanded="true">$2</button><span class="rosterGroup-count">{{ count($rosterUsers)|number }}</span></div></td>
 	</tr>
 </xf:if>]]></replace>
   </modification>
