@@ -1,6 +1,6 @@
 {
     "template": "nf_rosters_roster_index",
-    "description": "Wraps each roster position group in its own tbody, which the next tbody or the table end closes, and makes the group header a collapse toggle",
+    "description": "Loads the add-on's CSS and script, wraps each roster position group in its own tbody, which the next tbody or the table end closes, and makes the group header a collapse toggle",
     "execution_order": 10,
     "enabled": true,
     "action": "preg_replace",
