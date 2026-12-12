@@ -19,7 +19,7 @@ Why a hook speaks Discord's webhook request, and what that costs, is in
 [ADR-0001](docs/adr/0001-inbound-hooks-speak-discord.md). Why an alert key is a
 line in the call's text is in
 [ADR-0002](docs/adr/0002-a-call-with-an-alert-key-joins-its-ticket.md), and why
-a week-old closed ticket stops taking its key's calls is in
+a closed ticket stops taking calls once its key has had none for a week is in
 [ADR-0003](docs/adr/0003-a-closed-ticket-idle-for-a-week-ends-its-link.md).
 
 ## Requirements
