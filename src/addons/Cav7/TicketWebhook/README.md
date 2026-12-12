@@ -38,9 +38,9 @@ The install creates two tables. `xf_cav7_ticket_webhook_hook` holds the hooks,
 and `xf_cav7_ticket_webhook_alert_key` links each hook's alert keys to their
 tickets. It stores a hash of each key and never the key. Upgrading from 1.0.0
 adds the alert key table and links no existing ticket. Upgrading from 1.1.0
-dates each key's last call, and gives every existing key no date. The next
-call for a key whose ticket is closed then opens a new ticket. Uninstalling drops both
-tables and leaves every ticket a hook opened in place.
+adds the date of each key's last call, 0 for every existing key, so the next
+call for a key whose ticket is closed opens a new ticket. Uninstalling drops
+both tables and leaves every ticket a hook opened in place.
 
 One option, under **Setup > Options > Ticket Webhook**: the opener user ID.
 Every hook ticket is opened as this user. The default is 598, the user
@@ -212,7 +212,7 @@ that is locked and closed counts as locked.
 
 A reply lands wherever the ticket now sits, even in a category where the
 opener may not post. After an admin points the hook at a new category, a key
-keeps reaching its ticket, and only new keys open their tickets there.
+keeps reaching its ticket, and new tickets open there.
 
 Calls with one key run one at a time, so two sent together land on one
 ticket. Calls with different keys do not wait on each other.
@@ -250,9 +250,10 @@ environment:
     Alert key: $${container.watcher}_$${container.name}
 ```
 
-WUD sends no all-clear. Staff close the ticket once the container is updated,
-and WUD's next update for that container reopens it. Lock the ticket instead
-to have the next update open a fresh one.
+WUD sends no all-clear. Staff close the ticket once the container is updated.
+WUD's next update for that container reopens it if it comes within a week of
+the last call, and opens a new ticket after that. Lock the ticket to have the next update open
+a new ticket sooner.
 
 ### Grafana
 
@@ -296,10 +297,10 @@ Up body:
 ```
 
 `$CODE` is the check's UUID, which never changes, so a check's down and its up
-reach the same ticket, and the next down reopens it. The UUID is also the
-secret that pings the check. Only the key line stays out of the ticket, so keep
-`$CODE` off every other line of the body. [Installation](#installation) says
-what the hook stores of a key.
+reach the same ticket, and a down within a week of the up reopens it. The
+UUID is also the secret that pings the check. Only the key line stays out of
+the ticket, so keep `$CODE` off every other line of the body.
+[Installation](#installation) says what the hook stores of a key.
 
 Write the check's name as `$NAME_JSON`, which healthchecks.io quotes for JSON.
 Plain `$NAME` goes in unescaped, and a name with a quote in it breaks the body.

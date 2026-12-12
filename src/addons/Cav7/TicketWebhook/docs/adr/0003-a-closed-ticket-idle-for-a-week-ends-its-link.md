@@ -44,14 +44,13 @@ Posted. HOLD, Backlog and the other working statuses are open.
 
 - An alert that clears and fires again within a week reopens its ticket, as
   before, so a flapping alert stays on one ticket.
-- An alert that fires again after a week opens a new ticket, and NF/Tickets
-  notifies the category as for any new ticket. The old ticket stays as it was.
-- An all-clear that arrives a week or more after its ticket closed opens a
-  ticket and closes it at once, as an all-clear with no ticket does. A caller
-  that sends all-clears on a schedule, rather than once per recovery, leaves
-  one closed ticket a week.
-- Upgrading from 1.1.0 leaves every existing key with no date. A key whose
-  ticket is closed ends its link at the next call, so months-old tickets stop
-  reopening from the upgrade on. A ticket closed the day before the upgrade
-  gets a new ticket in its place, once.
+- An alert that fires again a week or more after its last call, with its
+  ticket closed, opens a new ticket, and NF/Tickets notifies the category as
+  for any new ticket. The old ticket stays as it was.
+- An all-clear that arrives on the same terms opens a ticket and closes it at
+  once, as an all-clear with no ticket does.
+- Upgrading from 1.1.0 gives every existing key a last call date of 0. A key
+  whose ticket is closed ends its link at the next call, so months-old tickets
+  stop reopening from the upgrade on. A ticket closed the day before the
+  upgrade gets a new ticket in its place, once.
 - Locking stays the way to end a link at once.
