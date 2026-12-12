@@ -6,6 +6,10 @@
 - **Amends:** [ADR-0001](0001-inbound-hooks-speak-discord.md), whose consequence
   "One post is one ticket, and the addon does not de-duplicate" this replaces.
   The rest of ADR-0001 stands.
+- **Amended by:** [ADR-0003](0003-a-closed-ticket-idle-for-a-week-ends-its-link.md),
+  which replaces the consequence "An alert that fires in July and again in
+  October reopens July's ticket". A link to a closed ticket now ends after 7
+  days with no call for its key.
 - **Note (2026-10-17):** The hook changes a status only to move a ticket
   between closed and not closed. An all-clear for a ticket staff already
   closed adds its reply and leaves the closed status they chose, as

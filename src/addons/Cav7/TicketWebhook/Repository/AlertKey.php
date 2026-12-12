@@ -73,25 +73,28 @@ class AlertKey extends Repository
     }
 
     /**
-     * The ticket a key hash links on the hook, or null when it links none or
-     * the ticket is gone, as a ticket merged into another is.
+     * The ticket a key hash links on the hook, with the date of the key's
+     * last call, or null when it links none or the ticket is gone, as a
+     * ticket merged into another is.
+     *
+     * @return array{ticket: Ticket, last_call_date: int}|null
      */
-    public function linkedTicket(Hook $hook, string $keyHash): ?Ticket
+    public function findLink(Hook $hook, string $keyHash): ?array
     {
-        $ticketId = (int) $this->db()->fetchOne(
-            'SELECT ticket_id FROM ' . self::TABLE . ' WHERE hook_id = ? AND key_hash = ?',
+        $row = $this->db()->fetchRow(
+            'SELECT ticket_id, last_call_date FROM ' . self::TABLE . ' WHERE hook_id = ? AND key_hash = ?',
             [$hook->hook_id, $keyHash]
         );
 
         /** @var Ticket|null $ticket */
-        $ticket = $ticketId ? $this->em->find('NF\Tickets:Ticket', $ticketId) : null;
+        $ticket = $row ? $this->em->find('NF\Tickets:Ticket', $row['ticket_id']) : null;
 
-        return $ticket;
+        return $ticket ? ['ticket' => $ticket, 'last_call_date' => (int) $row['last_call_date']] : null;
     }
 
     /**
-     * Link a key hash to a ticket on the hook, replacing whatever ticket it
-     * linked before.
+     * Link a key hash to a ticket on the hook as of the current call,
+     * replacing whatever ticket it linked before.
      */
     public function link(Hook $hook, string $keyHash, int $ticketId): void
     {
@@ -99,6 +102,7 @@ class AlertKey extends Repository
             'hook_id' => $hook->hook_id,
             'key_hash' => $keyHash,
             'ticket_id' => $ticketId,
+            'last_call_date' => \XF::$time,
         ], true);
     }
 

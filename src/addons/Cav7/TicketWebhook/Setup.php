@@ -6,6 +6,7 @@ use XF\AddOn\AbstractSetup;
 use XF\AddOn\StepRunnerInstallTrait;
 use XF\AddOn\StepRunnerUninstallTrait;
 use XF\AddOn\StepRunnerUpgradeTrait;
+use XF\Db\Schema\Alter;
 use XF\Db\Schema\Create;
 
 class Setup extends AbstractSetup
@@ -51,6 +52,18 @@ class Setup extends AbstractSetup
         $this->createAlertKeyTable();
     }
 
+    /**
+     * 1.2.0 dates each key's last call. An existing row gets 0, so its key
+     * counts as idle, and the link to a closed ticket ends at the next call.
+     */
+    public function upgrade1020070Step1(): void
+    {
+        $this->schemaManager()->alterTable('xf_cav7_ticket_webhook_alert_key', function (Alter $table)
+        {
+            $table->addColumn('last_call_date', 'int')->setDefault(0);
+        });
+    }
+
     public function uninstallStep1(): void
     {
         $this->schemaManager()->dropTable('xf_cav7_ticket_webhook_hook');
@@ -62,11 +75,11 @@ class Setup extends AbstractSetup
     }
 
     /**
-     * One row per hook and alert key, naming the ticket the key links. The
-     * key is stored only as the 32 bytes HookCall hashes it to, because
-     * healthchecks.io's natural key is also the secret that pings a check.
-     * Deleting a ticket leaves its row; the next call finds no ticket and
-     * replaces the row.
+     * One row per hook and alert key, naming the ticket the key links and
+     * when the key's last call arrived. The key is stored only as the 32
+     * bytes HookCall hashes it to, because healthchecks.io's natural key is
+     * also the secret that pings a check. Deleting a ticket leaves its row;
+     * the next call finds no ticket and replaces the row.
      */
     protected function createAlertKeyTable(): void
     {
@@ -75,6 +88,7 @@ class Setup extends AbstractSetup
             $table->addColumn('hook_id', 'int');
             $table->addColumn('key_hash', 'varbinary', 32);
             $table->addColumn('ticket_id', 'int');
+            $table->addColumn('last_call_date', 'int')->setDefault(0);
             $table->addPrimaryKey(['hook_id', 'key_hash']);
         });
     }
