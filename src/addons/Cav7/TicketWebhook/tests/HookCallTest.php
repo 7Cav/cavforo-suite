@@ -524,9 +524,11 @@ check(
 
 // ---------------------------------------------------------------------------
 // What a firing call does, given the facts of its key's linked ticket: null
-// when there is none, else whether it is closed, locked and deleted. Staff
-// close a ticket to mean done for now, so a firing call reopens it, and lock
-// or delete it to mean start a new ticket next time.
+// when there is none, else whether it is closed, locked and deleted, and how
+// long since the key's last call. Staff close a ticket to mean done for now,
+// so a firing call reopens it, and lock or delete it to mean start a new
+// ticket next time. A ticket that stayed closed with no call for a week is
+// done, so the next firing call starts a new one (ADR-0003).
 // ---------------------------------------------------------------------------
 check(
     'a firing call whose key has no linked ticket opens one',
@@ -534,7 +536,7 @@ check(
     'got ' . var_export($keyed->action(null), true)
 );
 
-$openTicket = ['closed' => false, 'locked' => false, 'deleted' => false];
+$openTicket = ['closed' => false, 'locked' => false, 'deleted' => false, 'idle_seconds' => 0];
 
 check(
     'a firing call whose key links an open ticket replies to it',
@@ -548,6 +550,22 @@ check(
     'a firing call whose key links a closed ticket replies and reopens it',
     $keyed->action($closedTicket) === HookCall::REPLY_AND_REOPEN,
     'got ' . var_export($keyed->action($closedTicket), true)
+);
+
+$closedJustUnderLimit = ['idle_seconds' => HookCall::LINK_IDLE_LIMIT - 1] + $closedTicket;
+
+check(
+    'a firing call whose key links a closed ticket with a call just under the idle limit ago reopens it',
+    $keyed->action($closedJustUnderLimit) === HookCall::REPLY_AND_REOPEN,
+    'got ' . var_export($keyed->action($closedJustUnderLimit), true)
+);
+
+$closedIdle = ['idle_seconds' => HookCall::LINK_IDLE_LIMIT] + $closedTicket;
+
+check(
+    'a firing call whose key links a closed ticket idle for the limit opens a new one',
+    $keyed->action($closedIdle) === HookCall::OPEN,
+    'got ' . var_export($keyed->action($closedIdle), true)
 );
 
 $lockedTicket = ['locked' => true] + $openTicket;
@@ -601,6 +619,22 @@ check(
     'an all-clear whose key links a closed ticket answers reply and close, as for an open ticket',
     $allClear->action($closedTicket) === HookCall::REPLY_AND_CLOSE,
     'got ' . var_export($allClear->action($closedTicket), true)
+);
+
+// healthchecks.io sends one down and one up, however long the outage. An
+// open ticket keeps its link however idle its key, so the up still closes it.
+$openIdle = ['idle_seconds' => HookCall::LINK_IDLE_LIMIT * 4] + $openTicket;
+
+check(
+    'an all-clear whose key links an open ticket idle past the limit replies and closes it',
+    $allClear->action($openIdle) === HookCall::REPLY_AND_CLOSE,
+    'got ' . var_export($allClear->action($openIdle), true)
+);
+
+check(
+    'an all-clear whose key links a closed ticket idle for the limit opens a new one and closes it',
+    $allClear->action($closedIdle) === HookCall::OPEN_AND_CLOSE,
+    'got ' . var_export($allClear->action($closedIdle), true)
 );
 
 check(

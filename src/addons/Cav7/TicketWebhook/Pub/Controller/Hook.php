@@ -167,8 +167,9 @@ class Hook extends \XF\Pub\Controller\AbstractController
     {
         $keyHash = $call->keyHash();
         try {
-            $linked = $keyHash !== null ? $this->alertKeys()->linkedTicket($hook, $keyHash) : null;
-            $facts = $linked ? $this->ticketFacts($linked) : null;
+            $link = $keyHash !== null ? $this->alertKeys()->findLink($hook, $keyHash) : null;
+            $linked = $link['ticket'] ?? null;
+            $facts = $link ? $this->ticketFacts($link['ticket'], $link['last_call_date']) : null;
         } catch (\Throwable $e) {
             $this->logFailure($hook, 'could not look up its alert key', $e);
 
@@ -313,12 +314,13 @@ class Hook extends \XF\Pub\Controller\AbstractController
      * The category plays no part, so a key follows its ticket wherever staff
      * move it.
      */
-    protected function ticketFacts(Ticket $ticket): array
+    protected function ticketFacts(Ticket $ticket, int $lastCallDate): array
     {
         return [
             'closed' => TicketStatusChange::isClosed($ticket),
             'locked' => (bool) $ticket->ticket_locked,
             'deleted' => $ticket->discussion_state === 'deleted',
+            'idle_seconds' => \XF::$time - $lastCallDate,
         ];
     }
 

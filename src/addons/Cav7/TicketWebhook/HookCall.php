@@ -51,9 +51,10 @@ namespace Cav7\TicketWebhook;
  * as its title and message.
  *
  * What a call does to its key's ticket is the table under "Alert keys" in
- * README.md, and ADR-0002 records why. A ticket staff locked or deleted, or
- * one that is gone, ends the link. A firing call then opens a new ticket, and
- * an all-clear opens one and closes it. A lock wins over the ticket being
+ * README.md, and ADR-0002 and ADR-0003 record why. A ticket staff locked or
+ * deleted, one that is gone, or one that is closed and whose key had no call
+ * for LINK_IDLE_LIMIT, ends the link. A firing call then opens a new ticket,
+ * and an all-clear opens one and closes it. A lock wins over the ticket being
  * closed too. Otherwise a firing call replies, and reopens the ticket when it
  * is closed, and an all-clear replies and closes the ticket if it is open.
  */
@@ -68,6 +69,13 @@ final class HookCall
     public const REPLY_AND_REOPEN = 'reply_and_reopen';
     public const REPLY_AND_CLOSE = 'reply_and_close';
     public const OPEN_AND_CLOSE = 'open_and_close';
+
+    /**
+     * How long, in seconds, a key can go without a call before the link to
+     * its closed ticket ends. ADR-0003 says why only a closed ticket's link
+     * ends.
+     */
+    public const LINK_IDLE_LIMIT = 7 * 86400;
 
     /**
      * The width of xf_nf_tickets_ticket.title in characters. The vendor's
@@ -350,12 +358,19 @@ final class HookCall
      * status staff gave it (TicketStatusChange).
      *
      * @param array|null $ticket the linked ticket's facts as ['closed' => bool,
-     *                           'locked' => bool, 'deleted' => bool], or null
-     *                           when the key links no ticket
+     *                           'locked' => bool, 'deleted' => bool,
+     *                           'idle_seconds' => int], or null when the key
+     *                           links no ticket. idle_seconds is the time
+     *                           since the key's last call.
      */
     public function action(?array $ticket): string
     {
-        if ($ticket === null || $ticket['deleted'] || $ticket['locked']) {
+        if (
+            $ticket === null
+            || $ticket['deleted']
+            || $ticket['locked']
+            || ($ticket['closed'] && $ticket['idle_seconds'] >= self::LINK_IDLE_LIMIT)
+        ) {
             return $this->allClear ? self::OPEN_AND_CLOSE : self::OPEN;
         }
         if ($this->allClear) {

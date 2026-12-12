@@ -46,7 +46,8 @@ ticket; up; recovery
 
 **link**:
 The tie between a hook's alert key and the one ticket that later calls with
-that key reach. Staff end a link by locking, deleting or merging the ticket.
+that key reach. Staff end a link by locking, deleting or merging the ticket. A
+link to a closed ticket also ends when the key gets no call for 7 days.
 _Avoid_: mapping, binding, thread
 
 **token**:
