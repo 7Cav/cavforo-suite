@@ -252,8 +252,8 @@ environment:
 
 WUD sends no all-clear. Staff close the ticket once the container is updated.
 WUD's next update for that container reopens it if it comes within a week of
-the last call, and opens a new ticket after that. Lock the ticket to have the next update open
-a new ticket sooner.
+the last call, and opens a new ticket after that. Lock the ticket to have the
+next update open a new ticket sooner.
 
 ### Grafana
 
